@@ -64,17 +64,28 @@ describe('Authentication controller integration', () => {
     issuedToken = payload.token;
   });
 
-  /*
-  TODO: test login behaviour
-  - attempt login request with user credentiials
-  - expect a 200 response
-  - expect a JWT token in the response
-  - expect the returned user profile to match the registered user
-  - store the issued token for use in subsequent tests
-  */
   test('authenticates the same user and issues a fresh JWT', async () => {
-    // This test will always fail until the TODO above is implemented.
-    expect(true).toBe(false);
+    const response = await fetch(`${baseUrl}/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: credentials.email,
+        password: credentials.password
+      })
+    });
+
+    const payload = await response.json();
+
+    // Expect successful login
+    expect(response.status).toBe(200);
+    expect(payload).toHaveProperty('token');
+    expect(typeof payload.token).toBe('string');
+    expect(payload).toHaveProperty('user');
+    expect(payload.user.email.toLowerCase()).toBe(credentials.email.toLowerCase());
+    expect(payload.user).not.toHaveProperty('passwordHash');
+
+    // Save token for /auth/me test
+    issuedToken = payload.token;
   });
 
   test('returns the public profile for the currently authenticated user', async () => {
